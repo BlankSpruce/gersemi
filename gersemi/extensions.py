@@ -1,6 +1,6 @@
 from collections.abc import Collection, Mapping
 from contextlib import contextmanager
-from functools import lru_cache
+from functools import cache
 import importlib
 import string
 from gersemi.argument_schema import preprocess_definitions
@@ -169,7 +169,7 @@ def load_extension(extension):
     return module
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_definitions_from_extension(extension):
     try:
         module = load_extension(extension)

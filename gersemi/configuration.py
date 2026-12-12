@@ -1,10 +1,11 @@
 # ruff: noqa: C408
+from collections.abc import Iterable
 from contextlib import contextmanager
 from dataclasses import astuple, dataclass, field, fields
-from functools import lru_cache
+from functools import cache
 import os
 from pathlib import Path
-from typing import Iterable, Optional, Union
+from typing import Optional, Union
 import gersemi_rust_backend
 from gersemi.__version__ import __title__, __version__
 from gersemi.enum_with_metadata import EnumWithMetadata, doc
@@ -505,7 +506,7 @@ def log_not_supported_keys(path, content):
         gersemi_rust_backend.warn(f"{path}: these options are not supported: {keys}")
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_configuration_from_file(
     configuration_file_path: Optional[Path],
 ) -> OutcomeConfiguration:

@@ -1,8 +1,9 @@
+from collections.abc import Iterable
 from dataclasses import asdict, fields
 import os
 from pathlib import Path
 import sys
-from typing import Iterable, Optional
+from typing import Optional
 from gersemi.configuration import (
     Configuration,
     OutcomeConfiguration,

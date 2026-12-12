@@ -461,9 +461,10 @@ def test_best_definitions_in_configuration_file_but_overridden_by_command_line(
     def creator(dirname):
         return {"definitions": [str(dirname)]}
 
-    with create_configuration_files(
-        [not_formatted, formatted], creator
-    ), ExitStack() as fake_definitions:
+    with (
+        create_configuration_files([not_formatted, formatted], creator),
+        ExitStack() as fake_definitions,
+    ):
         definitions_in_not_formatted, definitions_in_formatted = [
             fake_definitions.enter_context(
                 create_fake_definitions(where=dirname, name="definitions.cmake")

@@ -1,6 +1,6 @@
 # pylint: disable=too-many-lines
 # ruff: noqa: C420
-from typing import Iterable, List, Mapping
+from collections.abc import Iterable, Mapping
 from gersemi.argument_schema import preprocess_definitions
 from gersemi.keyword_kind import KeywordFormatter
 from gersemi.keywords import AnyMatcher, KeywordMatcher
@@ -23,7 +23,7 @@ _INCLUDES_DESTINATION = ("INCLUDES", "DESTINATION")
 _FILE_SET_Any = ("FILE_SET", AnyMatcher())
 _PATTERN_Any = ("PATTERN", AnyMatcher())
 _REGEX_Any = ("REGEX", AnyMatcher())
-_Install_TARGETS_kinds: List[KeywordMatcher] = [
+_Install_TARGETS_kinds: list[KeywordMatcher] = [
     "ARCHIVE",
     "LIBRARY",
     "RUNTIME",
@@ -47,7 +47,7 @@ _Install_IMPORTED_RUNTIME_ARTIFACTS_kinds = [
     "FRAMEWORK",
     "BUNDLE",
 ]
-_Install_DIRECTORY_kinds: List[KeywordMatcher] = [_PATTERN_Any, _REGEX_Any]
+_Install_DIRECTORY_kinds: list[KeywordMatcher] = [_PATTERN_Any, _REGEX_Any]
 _Install_RUNTIME_DEPENDENCY_SET_kinds = ["LIBRARY", "RUNTIME", "FRAMEWORK"]
 _debug_optimized_general: Mapping[KeywordMatcher, Iterable[KeywordMatcher]] = {
     "one_value_keywords": ["debug", "optimized", "general"]

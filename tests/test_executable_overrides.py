@@ -23,9 +23,10 @@ def good_file(testfiles):
 def test_extension_can_override_builtins(app, bad_file, good_file):
     assert app("-i", "--", bad_file) == success(stdout="", stderr="")
 
-    with open(bad_file, "r", encoding="utf-8") as bad_f, open(
-        good_file, "r", encoding="utf-8"
-    ) as good_f:
+    with (
+        open(bad_file, "r", encoding="utf-8") as bad_f,
+        open(good_file, "r", encoding="utf-8") as good_f,
+    ):
         bad = bad_f.read()
         good = good_f.read()
 

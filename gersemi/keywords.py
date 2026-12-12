@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Tuple, Union
+from typing import Union
 
 
 @dataclass
@@ -16,13 +16,13 @@ class AnyMatcher:
         return hash(str(self))
 
 
-TwoWordKeywordMatcher = Tuple[str, Union[str, AnyMatcher]]
+TwoWordKeywordMatcher = tuple[str, Union[str, AnyMatcher]]
 KeywordMatcher = Union[str, TwoWordKeywordMatcher]
 
 
 @dataclass
 class Keywords:
-    options: Tuple[str, ...] = ()
-    one_value_keywords: Tuple[KeywordMatcher, ...] = ()
-    multi_value_keywords: Tuple[KeywordMatcher, ...] = ()
-    hints: Tuple[Hint, ...] = ()
+    options: tuple[str, ...] = ()
+    one_value_keywords: tuple[KeywordMatcher, ...] = ()
+    multi_value_keywords: tuple[KeywordMatcher, ...] = ()
+    hints: tuple[Hint, ...] = ()
