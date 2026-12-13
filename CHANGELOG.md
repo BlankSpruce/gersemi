@@ -1,7 +1,10 @@
 # Changelog
 ## Unreleased
 ### Fixed
-- Replace the base indentation of unknown command arguments when changing indentation styles, preserving relative alignment without accumulating whitespace.
+- Replace the base indentation of unknown command arguments when changing indentation styles, preserving relative alignment without accumulating whitespace. (#133)
+
+### Changed
+- When `--warnings-as-errors` is used together with `--in-place` file is rewritten only when there are no errors. (#131)
 
 ## [0.29.2] 2026-10-01
 ### Fixed

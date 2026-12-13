@@ -206,7 +206,16 @@ fn run_task_impl(
         match mode {
             Mode::ForwardToStdout => forward_to_stdout(&after, warnings)?,
             Mode::RewriteInPlace => {
-                rewrite_in_place(path, &before, &after, &newlines_style, warnings)?
+                if configuration.control.warnings_as_errors && !warnings.is_empty() {
+                    let mut warnings = warnings;
+                    warnings.push(format!(
+                        "{} is not reformatted due to errors",
+                        fromfile(path)
+                    ));
+                    (FAIL, warnings)
+                } else {
+                    rewrite_in_place(path, &before, &after, &newlines_style, warnings)?
+                }
             }
             Mode::CheckFormatting => check_formatting(path, &before, &after, warnings),
             Mode::ShowDiff => {
