@@ -1,10 +1,14 @@
 # Changelog
-## Unreleased
+## [0.30.0] 2026-12-13
+### Added
+- Support for new keywords in native commands available in CMake 4.4.
+
 ### Fixed
 - Replace the base indentation of unknown command arguments when changing indentation styles, preserving relative alignment without accumulating whitespace. (#133)
 
 ### Changed
 - When `--warnings-as-errors` is used together with `--in-place` file is rewritten only when there are no errors. (#131)
+- Dropped support for Python 3.8.
 
 ## [0.29.2] 2026-10-01
 ### Fixed

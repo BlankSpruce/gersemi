@@ -226,6 +226,58 @@ builtin_commands = {
                 "one_value_keywords": ["EXIT"],
             },
             "TRACE": {"options": ["TRACE", "ON", "OFF", "EXPAND"]},
+            "PRINT_TARGETS": {
+                "multi_value_keywords": ["PRINT_TARGETS"],
+                "sections": {
+                    "PRINT_TARGETS": {
+                        "options": [
+                            "IGNORE_CASE",
+                            "IMPORTED_ONLY",
+                            "NO_IMPORTED",
+                        ],
+                        "one_value_keywords": ["REGEX"],
+                    }
+                },
+            },
+            "PRINT_VARIABLES": {
+                "multi_value_keywords": ["PRINT_VARIABLES"],
+                "sections": {
+                    "PRINT_VARIABLES": {
+                        "multi_value_keywords": ["ALL", "NAMED"],
+                        "sections": {
+                            "ALL": {
+                                "options": ["IGNORE_CASE"],
+                                "one_value_keywords": ["NAME_REGEX", "VALUE_REGEX"],
+                            }
+                        },
+                    }
+                },
+            },
+            "PRINT_PROPERTIES": {
+                "multi_value_keywords": ["PRINT_PROPERTIES"],
+                "sections": {
+                    "PRINT_PROPERTIES": {
+                        "options": ["DEFERRED", "FOLLOW_DEPENDENCIES"],
+                        "multi_value_keywords": [
+                            "ALL",
+                            "NAMED",
+                            "TARGETS",
+                            "SOURCES",
+                            "DIRECTORIES",
+                            "TESTS",
+                            "CACHE_ENTRIES",
+                        ],
+                        "sections": {
+                            "ALL": {
+                                "one_value_keywords": [
+                                    "PROPERTY_NAME_REGEX",
+                                    "PROPERTY_VALUE_REGEX",
+                                ],
+                            }
+                        },
+                    }
+                },
+            },
         },
     },
     "cmake_minimum_required": {
@@ -510,6 +562,7 @@ builtin_commands = {
             "DISCOVERY_PROPERTIES",
             "TEST_ARGS",
             "TEST_PROPERTIES",
+            "BUILD_DEPENDS",
         ],
         "keyword_formatters": {
             "COMMAND": KeywordFormatter.CommandLine,
@@ -890,7 +943,7 @@ builtin_commands = {
                     "WORKING_DIRECTORY",
                     "ENCODING",
                 ],
-                "multi_value_keywords": ["PATHS"],
+                "multi_value_keywords": ["PATHS", "PATTERNS_EXCLUDE"],
             },
             "ARCHIVE_EXTRACT": {
                 "options": ["ARCHIVE_EXTRACT", "LIST_ONLY", "VERBOSE"],
@@ -899,7 +952,7 @@ builtin_commands = {
                     "DESTINATION",
                     "ENCODING",
                 ],
-                "multi_value_keywords": ["PATTERNS"],
+                "multi_value_keywords": ["PATTERNS", "PATTERNS_EXCLUDE"],
             },
             "REMOVE": {"options": ["REMOVE"]},
             "REMOVE_RECURSE": {"options": ["REMOVE_RECURSE"]},
@@ -1169,8 +1222,13 @@ builtin_commands = {
         "options": ["CLEAR", "FORCE"],
     },
     "math": {
-        "front_positional_arguments": ["EXPR", "<variable>", "<expression>"],
-        "one_value_keywords": ["OUTPUT_FORMAT"],
+        "signatures": {
+            "EXPR": {
+                "one_value_keywords": ["EXPR", "OUTPUT_FORMAT"],
+            },
+            "INCREMENT": {"one_value_keywords": ["INCREMENT"]},
+            "DECREMENT": {"one_value_keywords": ["DECREMENT"]},
+        }
     },
     "message": {
         "options": [
@@ -1458,6 +1516,7 @@ builtin_commands = {
                     "REMOVE",
                     "SET",
                     "STRING_ENCODE",
+                    "ARRAY_SPLIT",
                 ],
                 "multi_value_keywords": ["EQUAL", "PARTIAL_EQUAL"],
             },
@@ -1528,6 +1587,24 @@ builtin_commands = {
                     "COMMAND": KeywordFormatter.CommandLine,
                     "ARGS": KeywordFormatter.CommandLine,
                 },
+            },
+        },
+    },
+    "add_custom_rule": {
+        "front_positional_arguments": ["<name>"],
+        "options": ["GLOBAL"],
+        "one_value_keywords": ["DEPFILE", "FROM_RULE"],
+        "multi_value_keywords": [
+            "OUTPUT",
+            "COMMAND",
+            "DEPENDS",
+            "BYPRODUCTS",
+            "CONFIGURATOR",
+        ],
+        "keyword_formatters": {"COMMAND": KeywordFormatter.CommandLine},
+        "sections": {
+            "CONFIGURATOR": {
+                "multi_value_keywords": ["FOR_FILE_SET", "FOR_SOURCE"],
             },
         },
     },
@@ -1720,15 +1797,16 @@ builtin_commands = {
                 "options": ["NO_PROJECT_DATA"],
                 "one_value_keywords": [
                     "SBOM",
-                    "EXPORT",
                     "FORMAT",
                     "PROJECT",
                     "VERSION",
-                    "LICENSE",
+                    "DATA_LICENSE",
+                    "DEFAULT_LICENSE",
                     "DESCRIPTION",
                     "HOMEPAGE_URL",
                     "PACKAGE_URL",
                 ],
+                "multi_value_keywords": ["EXPORTS"],
             },
         },
     },
@@ -1769,7 +1847,10 @@ builtin_commands = {
                     kind: _Install_TARGETS_artifact_option_group
                     for kind in _Install_TARGETS_kinds
                 },
-                "options": _Install_TARGETS_artifact_option_group["options"],
+                "options": [
+                    *_Install_TARGETS_artifact_option_group["options"],
+                    "RUNTIME_DEPENDENCY_TARGETS",
+                ],
                 "one_value_keywords": [
                     *_Install_TARGETS_artifact_option_group["one_value_keywords"],
                     "EXPORT",
@@ -1786,12 +1867,22 @@ builtin_commands = {
             "FILES": {
                 "options": ["OPTIONAL", "EXCLUDE_FROM_ALL"],
                 "one_value_keywords": ["TYPE", "DESTINATION", "COMPONENT", "RENAME"],
-                "multi_value_keywords": ["FILES", "PERMISSIONS", "CONFIGURATIONS"],
+                "multi_value_keywords": [
+                    "FILES",
+                    "PERMISSIONS",
+                    "CONFIGURATIONS",
+                    "BUILD_DEPENDS",
+                ],
             },
             "PROGRAMS": {
                 "options": ["OPTIONAL", "EXCLUDE_FROM_ALL"],
                 "one_value_keywords": ["TYPE", "DESTINATION", "COMPONENT", "RENAME"],
-                "multi_value_keywords": ["PROGRAMS", "PERMISSIONS", "CONFIGURATIONS"],
+                "multi_value_keywords": [
+                    "PROGRAMS",
+                    "PERMISSIONS",
+                    "CONFIGURATIONS",
+                    "BUILD_DEPENDS",
+                ],
             },
             "DIRECTORY": {
                 "sections": {
@@ -1815,16 +1906,19 @@ builtin_commands = {
                     "FILE_PERMISSIONS",
                     "DIRECTORY_PERMISSIONS",
                     "CONFIGURATIONS",
+                    "BUILD_DEPENDS",
                     *_Install_DIRECTORY_kinds,
                 ],
             },
             "SCRIPT": {
                 "options": ["EXCLUDE_FROM_ALL", "ALL_COMPONENTS"],
                 "one_value_keywords": ["SCRIPT", "COMPONENT"],
+                "multi_value_keywords": ["BUILD_DEPENDS"],
             },
             "CODE": {
                 "options": ["EXCLUDE_FROM_ALL", "ALL_COMPONENTS"],
                 "one_value_keywords": ["CODE", "COMPONENT"],
+                "multi_value_keywords": ["BUILD_DEPENDS"],
             },
             "EXPORT": {
                 "options": [
@@ -1919,6 +2013,22 @@ builtin_commands = {
                     "PERMISSIONS",
                     "CONFIGURATIONS",
                 ],
+            },
+            "SBOM": {
+                "options": ["NO_PROJECT_METADATA"],
+                "one_value_keywords": [
+                    "SBOM",
+                    "PROJECT",
+                    "DESTINATION",
+                    "VERSION",
+                    "DATA_LICENSE",
+                    "DEFAULT_LICENSE",
+                    "DESCRIPTION",
+                    "HOMEPAGE_URL",
+                    "PACKAGE_URL",
+                    "FORMAT",
+                ],
+                "multi_value_keywords": ["EXPORTS"],
             },
         },
     },
@@ -2168,8 +2278,6 @@ builtin_commands = {
             "STRIDE",
             "EXCLUDE",
             "INCLUDE",
-            "EXCLUDE_LABEL",
-            "INCLUDE_LABEL",
             "EXCLUDE_FIXTURE",
             "EXCLUDE_FIXTURE_SETUP",
             "EXCLUDE_FIXTURE_CLEANUP",
@@ -2181,6 +2289,10 @@ builtin_commands = {
             "DEFECT_COUNT",
             "PRESET",
             "PRESETS_FILE",
+        ],
+        "multi_value_keywords": [
+            "EXCLUDE_LABEL",
+            "INCLUDE_LABEL",
         ],
     },
     "ctest_read_custom_files": {},
@@ -3219,7 +3331,7 @@ builtin_commands = {
     ### FindDoxygen
     "doxygen_add_docs": {
         "front_positional_arguments": ["targetName"],
-        "options": ["ALL", "USE_STAMP_FILE"],
+        "options": ["ALL", "USE_STAMP_FILE", "USES_TERMINAL"],
         "one_value_keywords": ["WORKING_DIRECTORY", "COMMENT", "CONFIG_FILE"],
     },
     #

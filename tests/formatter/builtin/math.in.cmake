@@ -23,3 +23,7 @@ math(EXPR FOO "2 + 2" OUTPUT_FORMAT HEXADECIMAL)
 
 math(EXPR FOO "longer expression                                                         " OUTPUT_FORMAT DECIMAL)
 endif()
+
+math(INCREMENT foo)
+
+math(DECREMENT foo________________________________________________________________________________)

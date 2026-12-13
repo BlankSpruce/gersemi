@@ -524,7 +524,7 @@ fn isolate_binary_tests<'a>(
 }
 
 pub fn isolate_conditions(arguments: RefinedArgumentsNode) -> RefinedArgumentsNode {
-    static UNARY_OPERATORS: LazyLock<[KeywordMatcher; 13]> = LazyLock::new(|| {
+    static UNARY_OPERATORS: LazyLock<[KeywordMatcher; 14]> = LazyLock::new(|| {
         [
             "COMMAND",
             "POLICY",
@@ -539,10 +539,11 @@ pub fn isolate_conditions(arguments: RefinedArgumentsNode) -> RefinedArgumentsNo
             "IS_WRITABLE",
             "IS_EXECUTABLE",
             "DIAGNOSTIC",
+            "RULE",
         ]
         .map(single_word_matcher)
     });
-    static BINARY_OPERATORS: LazyLock<[KeywordMatcher; 19]> = LazyLock::new(|| {
+    static BINARY_OPERATORS: LazyLock<[KeywordMatcher; 20]> = LazyLock::new(|| {
         [
             "IS_NEWER_THAN",
             "MATCHES",
@@ -563,6 +564,7 @@ pub fn isolate_conditions(arguments: RefinedArgumentsNode) -> RefinedArgumentsNo
             "VERSION_GREATER_EQUAL",
             "IN_LIST",
             "PATH_EQUAL",
+            "PATH_IS_PREFIX",
         ]
         .map(single_word_matcher)
     });
