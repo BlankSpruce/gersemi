@@ -1527,7 +1527,7 @@ fn consume_until<'a>(iterator: &mut SplitInclusive<'a, char>, target: &str) -> O
                 return None;
             }
             Some(line) => {
-                if line.trim() == target {
+                if line.trim().ends_with(target) {
                     return Some(line);
                 }
             }
@@ -1678,18 +1678,30 @@ impl Formatter {
     }
 
     pub fn format(&self, text: String) -> Result<(String, UnknownCommandsUsed), PyErr> {
+        let text_before = if self.configuration.disable_sanity_checks {
+            None
+        } else {
+            Some(text.clone())
+        };
+
         let text = add_line_range_fences(text, &self.lines_to_format);
         let parser = Parser::new(&text, &self.schemas);
         let node = parser.start()?;
-        let before = if self.configuration.disable_sanity_checks {
-            None
-        } else {
-            Some(node.clone())
-        };
 
         let size_hint = text.len();
         let (result, warnings) = format(node, size_hint, &self.configuration, &self.schemas);
-        if let Some(before) = before {
+
+        let result = reconstruct_disabled_formatting_zones(&text, result);
+        let result = if self.lines_to_format.is_empty() {
+            result
+        } else {
+            remove_line_range_fences(&result)
+        };
+
+        if let Some(text_before) = text_before {
+            let parser_before = Parser::new(&text_before, &self.schemas);
+            let before = parser_before.start()?;
+
             let parser = Parser::new(&result, &self.schemas);
             let after = parser.start()?;
             if !check_equivalence(before, after) {
@@ -1699,12 +1711,6 @@ impl Formatter {
             }
         }
 
-        let result = reconstruct_disabled_formatting_zones(&text, result);
-        let result = if self.lines_to_format.is_empty() {
-            result
-        } else {
-            remove_line_range_fences(&result)
-        };
         Ok((result, warnings))
     }
 }
