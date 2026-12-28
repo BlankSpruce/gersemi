@@ -458,7 +458,7 @@ impl Parser<'_> {
                         }
                         _ => {}
                     }
-                    new_offset += 1 + c.len_utf8();
+                    new_offset += c2.len_utf8() + c.len_utf8();
                 }
                 _ => {
                     new_offset += c.len_utf8();
@@ -531,20 +531,21 @@ impl Parser<'_> {
         offset: usize,
         compute_position: bool,
     ) -> Result<Option<(Argument<'_>, usize)>, Error> {
-        if self.text[offset..].is_empty() {
+        let mut characters = self.text[offset..].chars();
+        let Some(c) = characters.next() else {
             return Ok(None);
-        }
+        };
 
-        Ok(match &self.text[offset..][..1] {
-            "#" => {
+        Ok(match c {
+            '#' => {
                 if let Some((BracketComment { value }, offset)) = self.bracket_comment(offset)? {
                     inline_hint(value, offset)
                 } else {
                     None
                 }
             }
-            "\"" => self.quoted_argument(offset, compute_position)?,
-            "(" => self.complex_argument(offset)?,
+            '"' => self.quoted_argument(offset, compute_position)?,
+            '(' => self.complex_argument(offset)?,
             _ => {
                 if self.text[offset..].starts_with("[[") || self.text[offset..].starts_with("[=") {
                     self.bracket_argument(offset, compute_position)?

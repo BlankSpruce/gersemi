@@ -1,4 +1,8 @@
 # Changelog
+## [0.30.1] 2026-12-28
+### Fixed
+- Crash when non-ASCII character is in argument. (#136)
+
 ## [0.30.0] 2026-12-13
 ### Added
 - Support for new keywords in native commands available in CMake 4.4.
