@@ -28,7 +28,6 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::iter::zip;
-use std::str::SplitInclusive;
 use std::sync::LazyLock;
 
 pub type UnknownCommandsUsed = Vec<(String, usize, usize)>;
@@ -1520,19 +1519,12 @@ fn disabled_formatting_fences() -> &'static HashMap<&'static str, &'static str> 
     &VALUE
 }
 
-fn consume_until<'a>(iterator: &mut SplitInclusive<'a, char>, target: &str) -> Option<&'a str> {
-    loop {
-        match iterator.next() {
-            None => {
-                return None;
-            }
-            Some(line) => {
-                if line.trim().ends_with(target) {
-                    return Some(line);
-                }
-            }
-        }
-    }
+fn closing_fence_for(line: &str) -> Option<&'static str> {
+    let line = line.trim();
+    disabled_formatting_fences()
+        .iter()
+        .find(|(open, _)| line.ends_with(**open))
+        .map(|(_, close)| *close)
 }
 
 fn reconstruct_disabled_formatting_zones(original: &str, formatted: String) -> String {
@@ -1543,41 +1535,59 @@ fn reconstruct_disabled_formatting_zones(original: &str, formatted: String) -> S
         return formatted;
     }
 
-    let mut other = original.split_inclusive('\n');
-    let mut active = formatted.split_inclusive('\n');
-    let mut closing_fence: Option<&str> = None;
-    let mut line: &str;
+    let mut original_lines = original.split_inclusive('\n');
+    let mut formatted_lines = formatted.split_inclusive('\n');
+    let mut result = String::with_capacity(formatted.len());
 
-    let mut result = Vec::<&str>::new();
-    while let Some(next_line) = active.next() {
-        line = next_line;
-        let command = line.trim();
+    while let Some(line) = formatted_lines.next() {
+        let Some(closing_fence) = closing_fence_for(line) else {
+            result.push_str(line);
+            continue;
+        };
 
-        if closing_fence.is_none() {
-            closing_fence = disabled_formatting_fences()
-                .iter()
-                .find(|(key, _)| command.ends_with(*key))
-                .map(|(_, value)| *value);
-            if closing_fence.is_some() {
-                consume_until(&mut other, command);
-                (other, active) = (active, other);
+        result.push_str(line);
+
+        let original_fence = original_lines.find_map(closing_fence_for);
+
+        let formatted_closing_fence = loop {
+            let Some(next_line) = formatted_lines.by_ref().next() else {
+                break None;
+            };
+            if next_line.trim().ends_with(closing_fence) {
+                break Some(next_line);
+            }
+            if original_fence.is_none() {
+                result.push_str(next_line);
+            }
+        };
+
+        let original_closing_fence = if let Some(fence) = original_fence {
+            loop {
+                let Some(next_line) = original_lines.by_ref().next() else {
+                    break None;
+                };
+                if next_line.trim().ends_with(fence) {
+                    break Some(next_line);
+                }
+                result.push_str(next_line);
+            }
+        } else {
+            None
+        };
+
+        if let Some(formatted_closing_fence) = formatted_closing_fence {
+            match original_closing_fence {
+                Some(original_closing_fence)
+                    if !formatted_closing_fence.starts_with(char::is_whitespace) =>
+                {
+                    result.push_str(original_closing_fence);
+                }
+                _ => result.push_str(formatted_closing_fence),
             }
         }
-
-        if closing_fence.is_some_and(|f| command.ends_with(f)) {
-            let gersemi_on = consume_until(&mut other, command);
-            if let Some(gersemi_on) = gersemi_on {
-                line = gersemi_on;
-            }
-
-            (other, active) = (active, other);
-            closing_fence = None;
-        }
-
-        result.push(line);
     }
 
-    result.into_iter().collect::<String>()
+    result
 }
 
 fn line_range_fence_regex() -> Regex {
