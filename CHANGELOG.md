@@ -1,4 +1,8 @@
 # Changelog
+## [0.30.2] 2026-12-29
+### Fixed
+- Non standalone disabled formatting fence is supported now. (#135)
+
 ## [0.30.1] 2026-12-28
 ### Fixed
 - Rest of the file is not removed after unbalanced disabled formatting fence. (#135)

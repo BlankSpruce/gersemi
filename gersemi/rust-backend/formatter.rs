@@ -1554,14 +1554,17 @@ fn reconstruct_disabled_formatting_zones(original: &str, formatted: String) -> S
         let command = line.trim();
 
         if closing_fence.is_none() {
-            closing_fence = disabled_formatting_fences().get(command).map(|v| &**v);
+            closing_fence = disabled_formatting_fences()
+                .iter()
+                .find(|(key, _)| command.ends_with(*key))
+                .map(|(_, value)| *value);
             if closing_fence.is_some() {
                 consume_until(&mut other, command);
                 (other, active) = (active, other);
             }
         }
 
-        if Some(command) == closing_fence {
+        if closing_fence.is_some_and(|f| command.ends_with(f)) {
             let gersemi_on = consume_until(&mut other, command);
             if let Some(gersemi_on) = gersemi_on {
                 line = gersemi_on;
