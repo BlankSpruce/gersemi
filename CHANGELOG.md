@@ -1,4 +1,9 @@
 # Changelog
+## [0.30.3] 2026-12-29
+### Fixed
+- Non standalone disabled formatting fence at the end of the command doesn't lead to removal of the rest of file. (#135)
+- Non standalone disabled formatting fence inside multi-line command doesn't lead to removal of arguments. (#135)
+
 ## [0.30.2] 2026-12-29
 ### Fixed
 - Non standalone disabled formatting fence is supported now. (#135)

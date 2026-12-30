@@ -1577,9 +1577,7 @@ fn reconstruct_disabled_formatting_zones(original: &str, formatted: String) -> S
 
         if let Some(formatted_closing_fence) = formatted_closing_fence {
             match original_closing_fence {
-                Some(original_closing_fence)
-                    if !formatted_closing_fence.starts_with(char::is_whitespace) =>
-                {
+                Some(original_closing_fence) if original_closing_fence.trim() != closing_fence => {
                     result.push_str(original_closing_fence);
                 }
                 _ => result.push_str(formatted_closing_fence),
